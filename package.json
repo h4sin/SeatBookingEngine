@@ -1,0 +1,39 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "format": "prettier --write \"resources/{js,css}/**/*.{vue,ts,js,css,json}\"",
+    "format:check": "prettier --check \"resources/{js,css}/**/*.{vue,ts,js,css,json}\"",
+    "format:php": "php ./vendor/bin/pint"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "concurrently": "^10.0.3",
+    "laravel-vite-plugin": "^3.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "tailwindcss": "^4.3.5",
+    "tailwindcss-primeui": "^0.6.1",
+    "vite": "^8.0.0"
+  },
+  "optionalDependencies": {
+    "@laravel/multiplex": "^0.4.1"
+  },
+  "dependencies": {
+    "@primeuix/themes": "^3.1.1",
+    "axios": "^1.22.0",
+    "html5-qrcode": "^2.3.9",
+    "laravel-echo": "^2.6.3",
+    "pinia": "^4.1.0",
+    "primeicons": "^8.1.0",
+    "primevue": "^5.0.6",
+    "pusher-js": "^8.6.0",
+    "qrcode": "^1.5.4",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  }
+}
