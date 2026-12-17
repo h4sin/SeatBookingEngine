@@ -8,18 +8,18 @@ Hệ thống đặt vé sự kiện thời gian thực (High-Concurrency Seat Bo
 
 ### Phía Khách hàng (`/booking`)
 
-* **Phòng chờ ảo (Virtual Waiting Room):** Điều tiết lưu lượng truy cập toàn hệ thống bằng Redis `ZSET` + Lua Script atomic, tự động xếp hàng và cấp suất vào khi có chỗ trống.
-* **Sơ đồ ghế ma trận Real-time:** Chọn nhiều ghế cùng lúc, đồng bộ trạng thái ghế (`AVAILABLE`, `HELD`, `SOLD`, `BLOCKED`) tức thời qua Laravel Reverb.
-* **Giữ chỗ nguyên tử (All-or-Nothing):** Khóa đa tầng bằng Redis Distributed Lock kết hợp PostgreSQL `SELECT ... FOR UPDATE`, đếm ngược thời gian giữ chỗ (TTL) và tự động giải phóng ghế khi hết hạn.
-* **Thanh toán VNPay Sandbox:** Hỗ trợ khởi tạo URL thanh toán có chữ ký `HMAC-SHA512`, xác thực Return URL & IPN URL, chống xử lý trùng lặp qua `UNIQUE(idempotency_key)` và xử lý ngoại lệ thanh toán trễ (`PAID_LATE_CONFLICT` + cờ `refund_required`).
-* **Vé điện tử kèm mã QR:** Xem danh sách vé đã mua ngay trong giao diện đặt vé, phóng to mã QR để check-in tại cổng.
+- **Phòng chờ ảo (Virtual Waiting Room):** Điều tiết lưu lượng truy cập toàn hệ thống bằng Redis `ZSET` + Lua Script atomic, tự động xếp hàng và cấp suất vào khi có chỗ trống.
+- **Sơ đồ ghế ma trận Real-time:** Chọn nhiều ghế cùng lúc, đồng bộ trạng thái ghế (`AVAILABLE`, `HELD`, `SOLD`, `BLOCKED`) tức thời qua Laravel Reverb.
+- **Giữ chỗ nguyên tử (All-or-Nothing):** Khóa đa tầng bằng Redis Distributed Lock kết hợp PostgreSQL `SELECT ... FOR UPDATE`, đếm ngược thời gian giữ chỗ (TTL) và tự động giải phóng ghế khi hết hạn.
+- **Thanh toán VNPay Sandbox:** Hỗ trợ khởi tạo URL thanh toán có chữ ký `HMAC-SHA512`, xác thực Return URL & IPN URL, chống xử lý trùng lặp qua `UNIQUE(idempotency_key)` và xử lý ngoại lệ thanh toán trễ (`PAID_LATE_CONFLICT` + cờ `refund_required`).
+- **Vé điện tử kèm mã QR:** Xem danh sách vé đã mua ngay trong giao diện đặt vé, phóng to mã QR để check-in tại cổng.
 
 ### Phía Quản trị & Nhân viên (`/admin`)
 
-* **Dashboard Giám sát:** Theo dõi KPI sức chứa, doanh thu `PAID` thực tế, số lượng vé phát hành, trạng thái phòng chờ, danh sách đơn `PAID_LATE_CONFLICT` (kèm nút xác nhận hoàn tiền) và `Webhook / IPN Audit Log`.
-* **Quản lý Sự kiện & Hạng vé:** Tạo/sửa sự kiện với PrimeVue `DatePicker` (múi giờ `Asia/Ho_Chi_Minh`), bật/tắt trạng thái mở bán (`DRAFT` / `ON_SALE` / `CLOSED`).
-* **Cấu hình Sơ đồ ghế Ma trận:** Sinh nhanh sơ đồ ghế theo khu vực/hàng/cột và khóa/mở khóa từng ghế (`BLOCKED`).
-* **Soát vé Check-in QR (`/admin/check-in`):** Quét bằng Camera, tải ảnh QR hoặc nhập tay/máy quét barcode USB; dùng `DB::transaction` + `lockForUpdate()` chống quét lặp đồng thời tại nhiều cổng.
+- **Dashboard Giám sát:** Theo dõi KPI sức chứa, doanh thu `PAID` thực tế, số lượng vé phát hành, trạng thái phòng chờ, danh sách đơn `PAID_LATE_CONFLICT` (kèm nút xác nhận hoàn tiền) và `Webhook / IPN Audit Log`.
+- **Quản lý Sự kiện & Hạng vé:** Tạo/sửa sự kiện với PrimeVue `DatePicker` (múi giờ `Asia/Ho_Chi_Minh`), bật/tắt trạng thái mở bán (`DRAFT` / `ON_SALE` / `CLOSED`).
+- **Cấu hình Sơ đồ ghế Ma trận:** Sinh nhanh sơ đồ ghế theo khu vực/hàng/cột và khóa/mở khóa từng ghế (`BLOCKED`).
+- **Soát vé Check-in QR (`/admin/check-in`):** Quét bằng Camera, tải ảnh QR hoặc nhập tay/máy quét barcode USB; dùng `DB::transaction` + `lockForUpdate()` chống quét lặp đồng thời tại nhiều cổng.
 
 ---
 
@@ -28,50 +28,50 @@ Hệ thống đặt vé sự kiện thời gian thực (High-Concurrency Seat Bo
 ```mermaid
 flowchart TB
     Client["Client (Vue 3 + Pinia + PrimeVue 5)"]
-    Edge["Edge Layer (Production: Cloudflare Waiting Room / WAF)"]
+    EdgeLayer["Edge Layer (Production: Cloudflare Waiting Room / WAF)"]
     Nginx["Nginx Reverse Proxy"]
     API["Laravel 13 API (PHP-FPM)"]
     Reverb["Laravel Reverb (WebSocket :8080)"]
-    Queue["Queue Worker & Scheduler"]
-    Redis[("Redis\n• Distributed Locks\n• Waiting Room ZSET/Lua\n• Rate Limiter")]
-    PG[("PostgreSQL 16\n• FOR UPDATE Transactions\n• UNIQUE(idempotency_key)\n• Events / Seats / Orders / Tickets")]
+    Queue["Queue Worker / Scheduler"]
+    Redis[("Redis<br/>- Distributed Locks<br/>- Waiting Room ZSET / Lua<br/>- Rate Limiter")]
+    PG[("PostgreSQL 16<br/>- FOR UPDATE Transactions<br/>- UNIQUE idempotency_key<br/>- Events, Seats, Orders, Tickets")]
     VNPay["VNPay Sandbox Gateway"]
 
-    Client -->|HTTPS / REST API| Edge
-    Edge --> Nginx
-    Client <-->|WebSocket wss/ws| Reverb
+    Client -->|"HTTPS / REST API"| EdgeLayer
+    EdgeLayer --> Nginx
+    Client <-->|"WebSocket wss/ws"| Reverb
     Nginx --> API
-    Nginx -->|/app| Reverb
+    Nginx -->|"/app"| Reverb
 
-    API <-->|Atomic Lock & Lua Script| Redis
-    API <-->|ACID Transaction| PG
-    API -->|Broadcast SeatsStatusUpdated| Reverb
-    API <-->|Create Payment / Return| VNPay
-    VNPay -->|IPN Webhook| API
+    API <-->|"Atomic Lock + Lua Script"| Redis
+    API <-->|"ACID Transaction"| PG
+    API -->|"Broadcast SeatsStatusUpdated"| Reverb
+    API <-->|"Create Payment / Return"| VNPay
+    VNPay -->|"IPN Webhook"| API
 
     Queue <--> Redis
-    Queue <-->|Auto-release expired holds| PG
-    Queue -->|Broadcast RELEASED| Reverb
+    Queue <-->|"Auto-release expired holds"| PG
+    Queue -->|"Broadcast RELEASED"| Reverb
 ```
 
 ### Lưu ý về mở rộng chịu tải Production (>100.000 người dùng đồng thời)
 
-* Trong dự án này, **Waiting Room** được cài đặt trực tiếp bằng Redis `ZSET` + Lua Script để mô phỏng và kiểm thử cơ chế xếp hàng ngay trên môi trường local.
-* Khi triển khai thực tế ở quy mô hàng trăm nghìn request/giây, nên đặt **Cloudflare Waiting Room** ở tầng Edge để chặn và điều tiết lưu lượng trước khi chạm vào Nginx/PHP-FPM của server origin.
+- Trong dự án này, **Waiting Room** được cài đặt trực tiếp bằng Redis `ZSET` + Lua Script để mô phỏng và kiểm thử cơ chế xếp hàng ngay trên môi trường local.
+- Khi triển khai thực tế ở quy mô hàng trăm nghìn request/giây, nên đặt **Cloudflare Waiting Room** ở tầng Edge để chặn và điều tiết lưu lượng trước khi chạm vào Nginx/PHP-FPM của server origin.
 
 ---
 
 ## Công nghệ sử dụng
 
-| Tầng | Công nghệ |
-| :--- | :--- |
-| **Backend** | Laravel 13, PHP 8.4, Sanctum, Spatie Permission (RBAC) |
-| **Database** | PostgreSQL 16 |
-| **Cache / Lock / Queue** | Redis 7 (Predis), Lua Script |
-| **Real-time** | Laravel Reverb, Laravel Echo, Pusher JS |
-| **Frontend** | Vue 3 (Composition API - JS thuần), Pinia, Vue Router, PrimeVue 5, Tailwind CSS 4 |
-| **Thanh toán & QR** | VNPay Sandbox (`HMAC-SHA512`), `qrcode`, `html5-qrcode` |
-| **Load Testing** | Grafana k6 |
+| Tầng                     | Công nghệ                                                                         |
+| :----------------------- | :-------------------------------------------------------------------------------- |
+| **Backend**              | Laravel 13, PHP 8.4, Sanctum, Spatie Permission (RBAC)                            |
+| **Database**             | PostgreSQL 16                                                                     |
+| **Cache / Lock / Queue** | Redis 7 (Predis), Lua Script                                                      |
+| **Real-time**            | Laravel Reverb, Laravel Echo, Pusher JS                                           |
+| **Frontend**             | Vue 3 (Composition API - JS thuần), Pinia, Vue Router, PrimeVue 5, Tailwind CSS 4 |
+| **Thanh toán & QR**      | VNPay Sandbox (`HMAC-SHA512`), `qrcode`, `html5-qrcode`                           |
+| **Load Testing**         | Grafana k6                                                                        |
 
 ---
 
@@ -79,13 +79,13 @@ flowchart TB
 
 Các kịch bản kiểm thử nằm trong thư mục `load-tests/`, chạy với lệnh chuẩn bị dữ liệu `php artisan loadtest:prepare --users=50`.
 
-| Kịch bản | File script | Mô tả tải | Kết quả đạt được | Đánh giá |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Tranh 1 ghế đồng thời** | `load-tests/01-seat-race.js` | 50 VUs cùng giữ đúng 1 ghế trong 1 thời điểm | `seat_hold_success: 1` · `seat_hold_conflict: 49` · `unexpected: 0` | **Đạt (0% double-booking)** |
-| **2. Bão Webhook trùng lặp** | `load-tests/02-webhook-idempotency.js` | 30 VUs bắn đồng thời cùng `idempotency_key` + chữ ký `HMAC-SHA256` | `webhook_processed: 1` · `duplicate_ignored: 29` · `failed: 0` | **Đạt (100% idempotent)** |
-| **3. Bùng nổ Phòng chờ ảo** | `load-tests/03-waiting-room.js` | 100 VUs đổ vào cùng lúc (`MAX_ACTIVE=10`) | `queue_admitted: 10` · `queue_waiting: 90` · `errors: 0` · `p(95)=1.31s`\* | **Đạt logic 100%** |
+| Kịch bản                     | File script                            | Mô tả tải                                                          | Kết quả đạt được                                                           | Đánh giá                    |
+| :--------------------------- | :------------------------------------- | :----------------------------------------------------------------- | :------------------------------------------------------------------------- | :-------------------------- |
+| **1. Tranh 1 ghế đồng thời** | `load-tests/01-seat-race.js`           | 50 VUs cùng giữ đúng 1 ghế trong 1 thời điểm                       | `seat_hold_success: 1` · `seat_hold_conflict: 49` · `unexpected: 0`        | **Đạt (0% double-booking)** |
+| **2. Bão Webhook trùng lặp** | `load-tests/02-webhook-idempotency.js` | 30 VUs bắn đồng thời cùng `idempotency_key` + chữ ký `HMAC-SHA256` | `webhook_processed: 1` · `duplicate_ignored: 29` · `failed: 0`             | **Đạt (100% idempotent)**   |
+| **3. Bùng nổ Phòng chờ ảo**  | `load-tests/03-waiting-room.js`        | 100 VUs đổ vào cùng lúc (`MAX_ACTIVE=10`)                          | `queue_admitted: 10` · `queue_waiting: 90` · `errors: 0` · `p(95)=1.31s`\* | **Đạt logic 100%**          |
 
-*\*Ghi chú: Độ trễ `p(95)=1.31s` đo trên môi trường Laragon Windows (giới hạn số worker PHP-CGI và `APP_DEBUG=true`). Chạy trên Docker Linux PHP-FPM kèm `php artisan optimize` sẽ giảm mạnh độ trễ này.*
+_\*Ghi chú: Độ trễ `p(95)=1.31s` đo trên môi trường Laragon Windows (giới hạn số worker PHP-CGI và `APP_DEBUG=true`). Chạy trên Docker Linux PHP-FPM kèm `php artisan optimize` sẽ giảm mạnh độ trễ này._
 
 ---
 
@@ -131,8 +131,8 @@ Các kịch bản kiểm thử nằm trong thư mục `load-tests/`, chạy vớ
 
 4. **Truy cập ứng dụng:**
 
-   * Web App: `http://localhost:8088`
-   * Vite Dev Server: `http://localhost:5173`
+   - Web App: `http://localhost:8088`
+   - Vite Dev Server: `http://localhost:5173`
 
 ### Cách 2: Chạy trực tiếp trên Laragon (Windows)
 
@@ -146,6 +146,7 @@ Các kịch bản kiểm thử nằm trong thư mục `load-tests/`, chạy vớ
    php artisan key:generate
    php artisan migrate --seed
    ```
+
 3. Mở các tiến trình nền song song:
 
    ```bash
@@ -173,8 +174,8 @@ k6 run -e MAX_ACTIVE=10 load-tests/03-waiting-room.js
 
 ## Tài khoản mẫu (Seeder)
 
-| Vai trò | Email | Mật khẩu |
-| :--- | :--- | :--- |
-| **Admin** | `admin@seatbooking.test` | `Password@123` |
-| **Staff (Soát vé)** | `staff@seatbooking.test` | `Password@123` |
-| **Customer** | `customer@seatbooking.test` | `Password@123` |
+| Vai trò             | Email                       | Mật khẩu       |
+| :------------------ | :-------------------------- | :------------- |
+| **Admin**           | `admin@seatbooking.test`    | `Password@123` |
+| **Staff (Soát vé)** | `staff@seatbooking.test`    | `Password@123` |
+| **Customer**        | `customer@seatbooking.test` | `Password@123` |
